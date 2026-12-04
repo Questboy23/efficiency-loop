@@ -1,5 +1,13 @@
 # Efficiency Loop: a Claude Code plugin that catches fabricated numbers in files an agent writes, plus a toolkit for running agents in parallel.
 
+Status: working. 47 tests pass, `claude plugin validate .` passes.
+
+```bash
+python3 -m pytest -q forensics                 # 47 pass, stdlib only
+python3 -m forensics.check path/to/file.csv    # exit 1 if numbers look fabricated
+claude --plugin-dir .                          # try the plugin for one session
+```
+
 **Caught 259 of 260 author-generated fabricated test files (99.6%). On 137 real files from the author's machine, 3 tripped (2.2%).** Sources: `RESULTS.md`, `forensics/RESULTS.md`.
 
 This repository contains the efficiency harness for Claude Code, including the forensics tripwire module and the efficiency layer skill.
