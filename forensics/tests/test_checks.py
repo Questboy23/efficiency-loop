@@ -19,7 +19,7 @@ def run(name, text):
     return check.analyze(p)
 
 
-def tests_hit(res):
+def hit_names(res):
     return [x["test"] for x in res["findings"]]
 
 
@@ -29,7 +29,7 @@ class FabricatedTrip(unittest.TestCase):
             for seed in (1, 2, 3):
                 name, text, expected = fab(seed)
                 res = run(name, text)
-                hit = tests_hit(res)
+                hit = hit_names(res)
                 self.assertTrue(res["tripped"], "%s seed %d did not trip" % (name, seed))
                 self.assertTrue(any(h.startswith(e) or e in h for h in hit for e in expected),
                                 "%s seed %d tripped %s, wanted %s" % (name, seed, hit, expected))
@@ -128,8 +128,8 @@ class Units(unittest.TestCase):
     def test_grim_flags_impossible_mean_only(self):
         ok = "g,n,mean_score,min_score\n" + "\n".join("a%d,10,3.50,1" % i for i in range(20))
         bad = "g,n,mean_score,min_score\n" + "\n".join("a%d,10,3.57,1" % i for i in range(20))
-        self.assertFalse(any(h.startswith("grim") for h in tests_hit(run("g.csv", ok + "\n"))))
-        self.assertTrue(any(h.startswith("grim") for h in tests_hit(run("g.csv", bad + "\n"))))
+        self.assertFalse(any(h.startswith("grim") for h in hit_names(run("g.csv", ok + "\n"))))
+        self.assertTrue(any(h.startswith("grim") for h in hit_names(run("g.csv", bad + "\n"))))
 
     def test_impossible_values(self):
         rows = "id,p,pct_%,sd,count\n" + "\n".join("%d,0.5,50,1.0,10" % i for i in range(20))
@@ -141,11 +141,11 @@ class Units(unittest.TestCase):
     def test_impossible_not_fired_on_real_shapes(self):
         # loop 15: rate-labelled dollar columns, heavy-tailed return columns, price-like p_ columns
         md = "| single | 12% | 22% |\n|---|---|---|\n" + "\n".join("| row%d | %d | %d |" % (i, 11000 + 137 * i, 44725 + 311 * i) for i in range(20)) + "\n"
-        self.assertNotIn("impossible_percentage", tests_hit(run("r.md", md)))
+        self.assertNotIn("impossible_percentage", hit_names(run("r.md", md)))
         ev = "id,strategy_ev_pct\n" + "\n".join("%d,%.3f" % (i, 3.7 * 4.1 ** i) for i in range(1, 25)) + "\n"
-        self.assertNotIn("impossible_percentage", tests_hit(run("e.csv", ev)))
+        self.assertNotIn("impossible_percentage", hit_names(run("e.csv", ev)))
         age = "id,age_p_min\n" + "\n".join("%d,%.3f" % (i, 15.13 + 3.1 * i) for i in range(1, 60)) + "\n"
-        self.assertNotIn("impossible_probability", tests_hit(run("a.csv", age)))
+        self.assertNotIn("impossible_probability", hit_names(run("a.csv", age)))
 
     def test_total_row_must_match(self):
         good = gen.total_table_csv(5)
@@ -154,7 +154,7 @@ class Units(unittest.TestCase):
         parts = lines[-2].split(",")
         parts[1] = str(int(parts[1]) + 999)
         lines[-2] = ",".join(parts)
-        self.assertIn("total_mismatch", tests_hit(run("t.csv", "\n".join(lines))))
+        self.assertIn("total_mismatch", hit_names(run("t.csv", "\n".join(lines))))
 
     def test_markdown_table_columns(self):
         t = gen.stats_table_md(3)
@@ -352,15 +352,15 @@ class Provenance(unittest.TestCase):
 class Loop16FalseAlarms(unittest.TestCase):
     def test_long_id_digit_strings_are_not_benford_sample(self):
         ids = [int("1" + "".join(str((i * 7 + j) % 10) for j in range(60))) for i in range(200)]
-        self.assertEqual(tests_hit(run("ids.json", json.dumps(ids))), [])
+        self.assertEqual(hit_names(run("ids.json", json.dumps(ids))), [])
 
     def test_one_repeated_value_is_not_identical_decimals(self):
         text = "id,x\n" + "\n".join("%d,1.035" % i for i in range(30)) + "\n"
-        self.assertNotIn("identical_decimals", tests_hit(run("c.csv", text)))
+        self.assertNotIn("identical_decimals", hit_names(run("c.csv", text)))
 
     def test_all_row_is_not_a_total(self):
         text = "bucket,n\n" + "\n".join("b%d,%d" % (i, 100 + i) for i in range(5)) + "\nall,300\n"
-        self.assertNotIn("total_mismatch", tests_hit(run("d.csv", text)))
+        self.assertNotIn("total_mismatch", hit_names(run("d.csv", text)))
 
 
 class Loop17FalseAlarms(unittest.TestCase):
@@ -368,4 +368,4 @@ class Loop17FalseAlarms(unittest.TestCase):
         import random
         r = random.Random(3)
         pts = [[1781100000 + 3600 * i, round(0.9 + 5 * r.randint(0, 6) / 1000 + 0.0005 * r.randint(0, 1) * 0, 4)] for i in range(300)]
-        self.assertEqual(tests_hit(run("hist.json", json.dumps({"pts": pts}))), [])
+        self.assertEqual(hit_names(run("hist.json", json.dumps({"pts": pts}))), [])

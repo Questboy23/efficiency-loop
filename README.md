@@ -1,6 +1,6 @@
 # Efficiency Loop: a Claude Code plugin that catches fabricated numbers in files an agent writes, plus a toolkit for running agents in parallel.
 
-Status: working. 47 tests pass, `claude plugin validate .` passes.
+Status: working. 46 tests pass, `claude plugin validate .` passes.
 
 ```bash
 python3 -m pytest -q forensics                 # 47 pass, stdlib only
