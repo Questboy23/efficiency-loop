@@ -3,7 +3,7 @@
 Status: working. 46 tests pass, `claude plugin validate .` passes.
 
 ```bash
-python3 -m pytest -q forensics                 # 47 pass, stdlib only
+python3 -m pytest -q forensics                 # 46 pass, stdlib only
 python3 -m forensics.check path/to/file.csv    # exit 1 if numbers look fabricated
 claude --plugin-dir .                          # try the plugin for one session
 ```
